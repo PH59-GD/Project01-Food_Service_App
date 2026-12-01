@@ -449,7 +449,7 @@ def Dashboard():
         st.caption("Below you will see active orders for items you purchased.")
         st.divider()
 
-    if selection == "Manage Products" and role == "Business Owner":
+        if selection == "Manage Products" and role == "Business Owner":
         st.title("Manage Your Products")
         st.divider()
 
@@ -464,21 +464,79 @@ def Dashboard():
 
         if st.button("Add Product"):
 
-            if not product_name:
+            if not product_name.strip():
                 st.error("Please enter a product name.")
 
             else:
                 new_product = {
-                    "Name": product_name,
-                    "Description": product_description,
+                    "Name": product_name.strip(),
+                    "Description": product_description.strip(),
                     "Price": product_price,
                 }
 
                 account["Products"].append(new_product)
-
+                Save_Business_Owners()
                 st.success(f"{product_name} added successfully!")
-
                 st.rerun()
+
+        st.divider()
+
+
+        st.subheader("Current Products")
+        if not account["Products"]:
+            st.info("You haven't added any products yet")
+
+        else:
+            for i, product in enumerate(account["Products"]):
+                with st.expander(product["Name"]):
+                    st.write("Edit Products")
+
+                    with st.form(f"edit_product_{i}"):
+                        edited_name = st.text_input(
+                            "Product Name",
+                            value=product["Name"],
+                            key=f"name_{i}"
+                        )
+
+                        edited_description = st.text_area(
+                            "Description",
+                            value=product["Description"],
+                            key=f"description_{i}"
+                        )
+
+                        edited_price = st.number_input(
+                            "Price ($)",
+                            min_value=0.01,
+                            value=float(product["Price"]),
+                            key=f"price_{i}"
+                        )
+
+                        update_product = st.form_submit_button(
+                            "Save Changes"
+                        )
+
+                        if update_product:
+
+                            if not edited_name.strip():
+                                st.error("Name cannot be empty")
+
+                            else:
+                                account["Products"][i] = {
+                                    "Name": edited_name.strip(),
+                                    "Description": edited_description.strip(),
+                                    "Price": edited_price,
+                                }
+
+                                Save_Business_Owners()
+                                st.success("Product Updated")
+                                st.rerun()
+
+                    if st.button("Remove Product", key=f"remove_{i}"):
+                        account["Products"].pop(i)
+                        Save_Business_Owners()
+                        st.success("Product Removed")
+                        st.rerun()
+
 
 
 st.markdown("""
