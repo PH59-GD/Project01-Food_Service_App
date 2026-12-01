@@ -300,6 +300,11 @@ def BusinessSignUp(username, password, full_name, business_name):
 
     return True
 
+def Save_Business_Owners():
+    with open("BusinessOwners.dat", "wb") as file:
+        for business in RLBO:
+            pickle.dump(business, file)
+         
 
 def Dashboard():
     account = st.session_state.account  # jsmith, bethier, etc
