@@ -4,8 +4,11 @@ import pickle
 open("BusinessOwners.dat", "ab").close()
 open("Users.dat", "ab").close()
 
-TEST = [{"Business Name": "Tom's Diner", "Products": {"Apple Pie": 2.99, "Eggs and Bacon": 6.99}, "Description": "A cozy diner located in Siloam Springs Arkansas. Located at 123456 South 1st Street."}, {"Business Name": "Dave's Hardware", "Products": {"Screws": 1.99, "Screwdriver": 8.99}, "Description": "A professional hardware store located in Siloam Springs Arkansas. Located at 253732 North Howard Way."}]
-#{"Business Name": "Tom's Diner", "Products": {"Apple Pie": 2.99, "Eggs and Bacon": 6.99}, "Description": "A cozy diner located in Siloam Springs Arkansas. Located at 123456 South 1st Street."}
+TEST = [{"Business Name": "Tom's Diner", "Products": {"Apple Pie": 2.99, "Eggs and Bacon": 6.99},
+         "Description": "A cozy diner located in Siloam Springs Arkansas. Located at 123456 South 1st Street."},
+        {"Business Name": "Dave's Hardware", "Products": {"Screws": 1.99, "Screwdriver": 8.99},
+         "Description": "A professional hardware store located in Siloam Springs Arkansas. Located at 253732 North Howard Way."}]
+# {"Business Name": "Tom's Diner", "Products": {"Apple Pie": 2.99, "Eggs and Bacon": 6.99}, "Description": "A cozy diner located in Siloam Springs Arkansas. Located at 123456 South 1st Street."}
 st.set_page_config(
     page_title="Login",
     layout="centered",
@@ -27,6 +30,7 @@ RLU = []
 RLBO = []
 RLADMIN = []
 RCU = []
+
 
 class User:
     def __init__(self):
@@ -68,7 +72,7 @@ class BusinessOwner:
         self.Orders = []
         self.BInfo = {"User": self.Username, "Name": self.Name, "Password": self.Password, "Cart": self.Cart,
                       "Business": self.Business, "Products": self.Products,
-            "Orders": self.Orders}
+                      "Orders": self.Orders}
 
 
 class Admin:
@@ -82,6 +86,7 @@ class Admin:
         self.Name = UsrName
         self.Password = Pass
         self.Cart = []
+
 
 class Product:
     def __init__(self):
@@ -100,9 +105,8 @@ class Product:
     def Delete_Product(self):
         return self.ProductID
 
-
-#class Order:
- #   def __init__(self):
+        # class Order:
+        #   def __init__(self):
         self.OrderID = 0
         self.Customer = ""
         self.Business = ""
@@ -115,7 +119,7 @@ class Product:
 
         self.Status = "Pending"
 
-   # def Update_Status(self):
+        # def Update_Status(self):
         self.Status = NewStatus
 
 
@@ -146,31 +150,22 @@ try:
 except(FileNotFoundError):
     print("")
     print("WARNING! ''BusinessOwners.dat'' not found!")
-    
-    
-
-    
-
-
 
 AD = {"PHammel": {"Name": "Payton Hammel", "Password": "1010", "Cart": []},
       "BEthier": {"Name": "Brian Ethier", "Password": "1100", "Cart": []}}  # Dictonary of Admins
 for username, admin in AD.items():
-
     admin["User"] = username
     RLADMIN.append(admin)
 
 CU = ""  # Current User's name
 BN = ""  # Current Business's name
 CWU = []
-st.write(f" {RLU} ")
-st.write(f"{RLBO}")
-
+#st.write(f" {RLU} ")
+#st.write(f"{RLBO}")
 
 
 def LoginScr(username, password):
     global CU, BN
-    
 
     if len(RLU) > 0 or len(RLBO) > 0 or len(RLADMIN) > 0:
         for i in range(len(RLU)):
@@ -180,7 +175,7 @@ def LoginScr(username, password):
                     CWU = RLU[i]
                     print(CWU)
                     BN = ""
-                    
+
                     st.success("Login Successful")
                     st.write(f"Welcome, {CU}!")
 
@@ -225,6 +220,7 @@ def LoginScr(username, password):
 
     return False
 
+
 def SignUp(username, password, full_name):
     if not username or not password or not full_name:
         st.error("Please fill out all fields")
@@ -253,7 +249,6 @@ def SignUp(username, password, full_name):
 
 
 def BusinessSignUp(username, password, full_name, business_name):
-
     username = username.strip()
     password = password.strip()
     full_name = full_name.strip()
@@ -307,8 +302,8 @@ def BusinessSignUp(username, password, full_name, business_name):
 
 
 def Dashboard():
-    account = st.session_state.account # jsmith, bethier, etc
-    role = st.session_state.role # Admin, Business, Customer
+    account = st.session_state.account  # jsmith, bethier, etc
+    role = st.session_state.role  # Admin, Business, Customer
 
     st.sidebar.title("Local-E Market")
     st.sidebar.write("Dashboard")
@@ -343,11 +338,9 @@ def Dashboard():
             "App Statistics"
         ]
 
-
     selection = st.sidebar.radio(
         "Navigation",
         options)
-
 
     if selection == "Home":
 
@@ -408,30 +401,48 @@ def Dashboard():
             st.subheader(f"{TEST[i]["Business Name"]}")
             st.caption(f"{TEST[i]["Description"]}")
             st.badge("NEW", icon="✨", color="red")
-            
-            if st.button("Open", key=i):
-                
+
+            def TESTa(g):
+                account["Cart"].append(g)
+                # account["Cart"] = []
+
+            # if 'click' not in st.session_state:
+            # st.session_state.click = False
+            def click():
+                st.session_state.click = True
                 L = 0
                 for products in TEST[i]["Products"]:
-                    
-                    st.write(f"{products}"+"...............$"+ f"{str(TEST[i]['Products'][products])}")
-                    st.write()
-                    
-                #st.write(f"{TEST[i]["Products"]}")
+                    st.write(f"{products}" + "...............$" + f"{str(TEST[i]['Products'][products])}")
                     a = list(TEST[i]["Products"])
                     print(a[L])
-                    if st.button("Add to cart", key=a[L]):
-                        account["Cart"].append(key)
-                        
+                    # account["Cart"] = []
+                    if st.button("Add to cart", key=a[L]):  # on_click=TESTa(a[L]))
+                        account["Cart"].append([a[L], TEST[i]['Products'][a[L]]])
+                        # st.session_state.click = False
+                    st.write(" ")
                     L += 1
-                        
+
+            st.button("Open", key=i, on_click=click())
+
     if selection == "Shopping Cart":
         st.title("My Cart")
+        total = 0.0
         st.divider()
         st.metric("Items in cart:", len(account["Cart"]))
-        for item in account["Cart"]:
-            st.divider()
-            st.write(item)
+        b = 0
+        try:
+            for i in range(len(account["Cart"])):
+                b += 1
+                st.divider()
+                st.write(str(account["Cart"][i][0]) + " $" + str(account["Cart"][i][b]))
+
+                total += account["Cart"][i][b]
+                b = 0
+            st.subheader("Total:"+" $"+ f"{round(total, 2)}")
+            if st.button("Empty Cart"):
+                account["Cart"] = []
+        except:
+            pass
     if selection == "My Orders":
         st.title("My Orders")
         st.write(" ")
@@ -450,7 +461,7 @@ def Dashboard():
             "Product Price ($)",
             min_value=0.01,
         )
-    
+
         if st.button("Add Product"):
 
             if not product_name:
@@ -468,7 +479,6 @@ def Dashboard():
                 st.success(f"{product_name} added successfully!")
 
                 st.rerun()
-
 
 
 st.markdown("""
@@ -502,7 +512,6 @@ st.markdown("""
 
 </style>
 """, unsafe_allow_html=True)
-
 
 if st.session_state.screen == "welcome":
     st.title("Welcome!")
@@ -569,14 +578,12 @@ elif st.session_state.screen == "signup":
         unsafe_allow_html=True
     )
 
-    
     account_type = st.radio(
         "Account Type",
         ["Customer", "Business Owner"],
         key="account_type"
     )
 
-    
     with st.form("signup_form"):
 
         new_name = st.text_input(
@@ -648,10 +655,6 @@ elif st.session_state.screen == "dashboard":
 
     if st.session_state.logged_in:
         Dashboard()
-
-        if st.button("Back"):
-            st.session_state.screen = "welcome"
-            st.rerun()
 
     else:
         st.session_state.screen = "welcome"
