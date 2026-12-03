@@ -1,6 +1,14 @@
 import streamlit as st
 import pickle
 
+open("BusinessOwners.dat", "ab").close()
+open("Users.dat", "ab").close()
+
+TEST = [{"Business Name": "Tom's Diner", "Products": {"Apple Pie": 2.99, "Eggs and Bacon": 6.99},
+         "Description": "A cozy diner located in Siloam Springs Arkansas. Located at 123456 South 1st Street."},
+        {"Business Name": "Dave's Hardware", "Products": {"Screws": 1.99, "Screwdriver": 8.99},
+         "Description": "A professional hardware store located in Siloam Springs Arkansas. Located at 253732 North Howard Way."}]
+# {"Business Name": "Tom's Diner", "Products": {"Apple Pie": 2.99, "Eggs and Bacon": 6.99}, "Description": "A cozy diner located in Siloam Springs Arkansas. Located at 123456 South 1st Street."}
 st.set_page_config(
     page_title="Login",
     layout="centered",
@@ -21,6 +29,7 @@ if "role" not in st.session_state:
 RLU = []
 RLBO = []
 RLADMIN = []
+RCU = []
 
 
 class User:
@@ -47,7 +56,7 @@ class BusinessOwner:
         self.Username = ""
         self.Name = ""
         self.Password = ""
-        self.Cart = ""
+        self.Cart = []
         self.Business = ""
         self.Products = []
         self.Orders = []
@@ -63,7 +72,7 @@ class BusinessOwner:
         self.Orders = []
         self.BInfo = {"User": self.Username, "Name": self.Name, "Password": self.Password, "Cart": self.Cart,
                       "Business": self.Business, "Products": self.Products,
-            "Orders": self.Orders}
+                      "Orders": self.Orders}
 
 
 class Admin:
@@ -77,6 +86,7 @@ class Admin:
         self.Name = UsrName
         self.Password = Pass
         self.Cart = []
+
 
 class Product:
     def __init__(self):
@@ -95,9 +105,8 @@ class Product:
     def Delete_Product(self):
         return self.ProductID
 
-
-#class Order:
- #   def __init__(self):
+        # class Order:
+        #   def __init__(self):
         self.OrderID = 0
         self.Customer = ""
         self.Business = ""
@@ -110,7 +119,7 @@ class Product:
 
         self.Status = "Pending"
 
-   # def Update_Status(self):
+        # def Update_Status(self):
         self.Status = NewStatus
 
 
@@ -142,23 +151,19 @@ except(FileNotFoundError):
     print("")
     print("WARNING! ''BusinessOwners.dat'' not found!")
 
-UD = {"JSmith": {"Name": "John Smith", "Password": "1234", "Cart": [], "UName": "JSmith"}, }  # Dictonary of customers
-BD = {"TWells": {"Name": "Tom Wells", "Password": "5678", "Business": "Tom's Diner",
-                 "Cart": []}, }  # Dictonary of Business Owners
 AD = {"PHammel": {"Name": "Payton Hammel", "Password": "1010", "Cart": []},
       "BEthier": {"Name": "Brian Ethier", "Password": "1100", "Cart": []}}  # Dictonary of Admins
 for username, admin in AD.items():
-
     admin["User"] = username
     RLADMIN.append(admin)
-NPS = []
-LS = ["Tom's Diner"]
-DL = []
+
 CU = ""  # Current User's name
 BN = ""  # Current Business's name
-st.write(f" {RLU} ")
-st.write(f"{RLBO}")
+CWU = []
 
+
+# st.write(f" {RLU} ")
+# st.write(f"{RLBO}")
 
 
 def LoginScr(username, password):
@@ -169,6 +174,8 @@ def LoginScr(username, password):
             if username == RLU[i]['User']:
                 if password == RLU[i]["Password"]:
                     CU = RLU[i]['Name']
+                    CWU = RLU[i]
+                    print(CWU)
                     BN = ""
 
                     st.success("Login Successful")
@@ -215,6 +222,7 @@ def LoginScr(username, password):
 
     return False
 
+
 def SignUp(username, password, full_name):
     if not username or not password or not full_name:
         st.error("Please fill out all fields")
@@ -243,37 +251,71 @@ def SignUp(username, password, full_name):
 
 
 def BusinessSignUp(username, password, full_name, business_name):
+    username = username.strip()
+    password = password.strip()
+    full_name = full_name.strip()
+    business_name = business_name.strip()
+
     if not username or not password or not full_name or not business_name:
-        st.error("Please fill out all fields")
-        return
+        st.error("Please fill out all fields.")
+        return False
 
-    if len(RLU) > 0 or len(RLBO) > 0 or len(RLADMIN) > 0:
-        for i in range(len(RLU)):
-            if username == RLU[i]['User']:
-                st.error("That username already exists, please choose another one.")
-                return
-        for d in range(len(RLBO)):
-            if username == RLBO[d]['User']:
-                st.error("That username already exists, please choose another one.")
-                return
-        # for k in range(len(RLADMIN)):
-        # st.error("That username already exists, please choose another one.")
-        # return
+    # Check customer usernames
+    for user in RLU:
+        if username == user["User"]:
+            st.error("That username already exists.")
+            return False
 
+    # Check business owner usernames
+    for business in RLBO:
+        if username == business["User"]:
+            st.error("That username already exists.")
+            return False
+
+    # Check admin usernames
+    for admin in RLADMIN:
+        if username == admin["User"]:
+            st.error("That username already exists.")
+            return False
+
+    # Create the business owner
     NBusinessO = BusinessOwner()
-    NBusinessO.Create_New_businessO(username, password, full_name, business_name)
-    file2 = open("BusinessOwners.dat", "ab")
-    pickle.dump(NBusinessO.BInfo, file2)
+
+    NBusinessO.Create_New_businessO(
+        username,
+        password,
+        full_name,
+        business_name
+    )
+
+    # Save the business owner
+    with open("BusinessOwners.dat", "ab") as file2:
+        pickle.dump(NBusinessO.BInfo, file2)
+
+    # Add business owner to the current list
     RLBO.append(NBusinessO.BInfo)
-    file2.close()
+
     st.success("Business account created successfully!")
     st.write(f"Welcome, {full_name}!")
     st.write(f"Business: {business_name}")
     st.info("You can now return to Login and log in.")
 
+    return True
+
+
+def Save_Business_Owners():
+
+    with open("BusinessOwners.dat", "wb") as file:
+
+        for business in RLBO:
+            pickle.dump(business, file)
+
+    return True
+
+
 def Dashboard():
-    account = st.session_state.account # jsmith, bethier, etc
-    role = st.session_state.role # Admin, Business, Customer
+    account = st.session_state.account  # jsmith, bethier, etc
+    role = st.session_state.role  # Admin, Business, Customer
 
     st.sidebar.title("Local-E Market")
     st.sidebar.write("Dashboard")
@@ -308,11 +350,9 @@ def Dashboard():
             "App Statistics"
         ]
 
-
     selection = st.sidebar.radio(
         "Navigation",
         options)
-
 
     if selection == "Home":
 
@@ -366,6 +406,201 @@ def Dashboard():
             with col3:
                 st.metric("Administrators", len(RLADMIN))
 
+    if selection == "Browse Businesses":
+
+        st.title("Local Businesses")
+
+        # Combine sample businesses and registered businesses
+        ALL_BUSINESSES = []
+
+        for business in TEST:
+            ALL_BUSINESSES.append({
+                "Business Name": business["Business Name"],
+                "Description": business["Description"],
+                "Products": [
+                    {
+                        "Name": name,
+                        "Price": price,
+                        "Description": ""
+                    }
+                    for name, price in business["Products"].items()
+                ]
+            })
+
+        for business in RLBO:
+            ALL_BUSINESSES.append({
+                "Business Name": business["Business"],
+                "Description": f"Owned by {business['Name']}",
+                "Products": business["Products"]
+            })
+
+        # Display businesses
+        for i, business in enumerate(ALL_BUSINESSES):
+
+            st.divider()
+
+            st.subheader(business["Business Name"])
+            st.caption(business["Description"])
+            st.badge("NEW", icon="✨", color="red")
+
+            # Open business to view products
+            if st.button("Open", key=f"open_{i}"):
+                st.session_state.open_business = i
+
+            # Display products when business is opened
+            if st.session_state.get("open_business") == i:
+
+                if not business["Products"]:
+                    st.info("No products available.")
+
+                else:
+
+                    for j, product in enumerate(business["Products"]):
+
+                        st.write(f"**{product['Name']}**")
+
+                        if product["Description"]:
+                            st.write(product["Description"])
+
+                        st.write(f"Price: ${product['Price']:.2f}")
+
+                        if st.button(
+                                "Add to Cart",
+                                key=f"add_{i}_{j}"
+                        ):
+                            account["Cart"].append([
+                                product["Name"],
+                                product["Price"]
+                            ])
+
+                            st.success(
+                                f"{product['Name']} added to cart!"
+                            )
+
+                            st.rerun()
+
+                        st.write(" ")
+
+    if selection == "Shopping Cart":
+        st.title("My Cart")
+        total = 0.0
+        st.divider()
+        st.metric("Items in cart:", len(account["Cart"]))
+        b = 0
+        try:
+            for i in range(len(account["Cart"])):
+                b += 1
+                st.divider()
+                st.write(str(account["Cart"][i][0]) + " $" + str(account["Cart"][i][b]))
+
+                total += account["Cart"][i][b]
+                b = 0
+            st.subheader("Total:" + " $" + f"{round(total, 2)}")
+            if st.button("Empty Cart"):
+                account["Cart"] = []
+        except:
+            pass
+    if selection == "My Orders":
+        st.title("My Orders")
+        st.write(" ")
+        st.caption("Below you will see active orders for items you purchased.")
+        st.divider()
+
+    if selection == "Manage Products" and role == "Business Owner":
+        st.title("Manage Your Products")
+        st.divider()
+
+        st.subheader("Add a New Product")
+
+        product_name = st.text_input("Product Name")
+        product_description = st.text_area("Product Description")
+        product_price = st.number_input(
+            "Product Price ($)",
+            min_value=0.01,
+        )
+
+        if st.button("Add Product"):
+
+            if not product_name.strip():
+                st.error("Please enter a product name.")
+
+            else:
+                new_product = {
+                    "Name": product_name.strip(),
+                    "Description": product_description.strip(),
+                    "Price": product_price,
+                }
+
+                account["Products"].append(new_product)
+
+                for business in RLBO:
+                    if business["User"] == account["User"]:
+                        business["Products"] = account["Products"]
+                        break
+
+                Save_Business_Owners()
+
+                st.success(f"{product_name} added successfully!")
+                st.rerun()
+
+        st.divider()
+
+        st.subheader("Current Products")
+        if not account["Products"]:
+            st.info("You haven't added any products yet")
+
+        else:
+            for i, product in enumerate(account["Products"]):
+                with st.expander(product["Name"]):
+                    st.write("Edit Products")
+
+                    with st.form(f"edit_product_{i}"):
+                        edited_name = st.text_input(
+                            "Product Name",
+                            value=product["Name"],
+                            key=f"name_{i}"
+                        )
+
+                        edited_description = st.text_area(
+                            "Description",
+                            value=product["Description"],
+                            key=f"description_{i}"
+                        )
+
+                        edited_price = st.number_input(
+                            "Price ($)",
+                            min_value=0.01,
+                            value=float(product["Price"]),
+                            key=f"price_{i}"
+                        )
+
+                        update_product = st.form_submit_button(
+                            "Save Changes"
+                        )
+
+                        if update_product:
+
+                            if not edited_name.strip():
+                                st.error("Name cannot be empty")
+
+                            else:
+                                account["Products"][i] = {
+                                    "Name": edited_name.strip(),
+                                    "Description": edited_description.strip(),
+                                    "Price": edited_price,
+                                }
+
+                                Save_Business_Owners()
+                                st.success("Product Updated")
+                                st.rerun()
+
+                    if st.button("Remove Product", key=f"remove_{i}"):
+                        account["Products"].pop(i)
+                        Save_Business_Owners()
+                        st.success("Product Removed")
+                        st.rerun()
+
+
 st.markdown("""
 <style>
     .stApp {
@@ -397,7 +632,6 @@ st.markdown("""
 
 </style>
 """, unsafe_allow_html=True)
-
 
 if st.session_state.screen == "welcome":
     st.title("Welcome!")
@@ -466,80 +700,85 @@ elif st.session_state.screen == "signup":
 
     account_type = st.radio(
         "Account Type",
-        ["Customer", "Business Owner"]
+        ["Customer", "Business Owner"],
+        key="account_type"
     )
 
-    new_name = st.text_input(
-        "Full Name",
-        key="signup_name"
-    )
+    with st.form("signup_form"):
 
-    new_username = st.text_input(
-        "Username",
-        key="signup_username"
-    )
-
-    new_password = st.text_input(
-        "Password",
-        type="password",
-        key="signup_password"
-    )
-
-    confirm_password = st.text_input(
-        "Confirm Password",
-        type="password",
-        key="confirm_password"
-    )
-
-    business_name = ""
-
-    if account_type == "Business Owner":
-        business_name = st.text_input(
-            "Business Name",
-            key="business_name"
+        new_name = st.text_input(
+            "Full Name",
+            key="signup_name"
         )
+
+        new_username = st.text_input(
+            "Username",
+            key="signup_username"
+        )
+
+        new_password = st.text_input(
+            "Password",
+            type="password",
+            key="signup_password"
+        )
+
+        confirm_password = st.text_input(
+            "Confirm Password",
+            type="password",
+            key="confirm_password"
+        )
+
+        business_name = ""
+
+        if account_type == "Business Owner":
+            business_name = st.text_input(
+                "Business Name",
+                key="business_name"
+            )
+
+        signup_button = st.form_submit_button("Sign Up")
+
+        if signup_button:
+
+            if not new_name.strip() or not new_username.strip() or not new_password or not confirm_password:
+                st.error("Please fill out all of the fields.")
+
+            elif new_password != confirm_password:
+                st.error("Passwords do not match.")
+
+            elif account_type == "Business Owner" and not business_name.strip():
+                st.error("Please enter your business name.")
+
+            elif account_type == "Customer":
+
+                SignUp(
+                    new_username,
+                    new_password,
+                    new_name
+                )
+
+            elif account_type == "Business Owner":
+
+                BusinessSignUp(
+                    new_username,
+                    new_password,
+                    new_name,
+                    business_name
+                )
 
     if st.button("Back"):
         st.session_state.screen = "welcome"
         st.rerun()
 
-    if st.button("Sign Up", key="signup_button"):
-
-        if not all([
-            new_name,
-            new_username,
-            new_password,
-            confirm_password
-        ]):
-            st.error("Please fill out all of the fields.")
-
-        elif new_password != confirm_password:
-            st.error("Passwords do not match.")
-
-        elif account_type == "Business Owner" and not business_name:
-            st.error("Please enter your business name.")
-
-        elif account_type == "Customer":
-
-            SignUp(
-                new_username,
-                new_password,
-                new_name
-            )
-
-        elif account_type == "Business Owner":
-
-            BusinessSignUp(
-                new_username,
-                new_password,
-                new_name,
-                business_name
-            )
 
 elif st.session_state.screen == "dashboard":
 
     if st.session_state.logged_in:
         Dashboard()
+
+        if st.button("Back"):
+            st.session_state.screen = "welcome"
+            st.rerun()
 
     else:
         st.session_state.screen = "welcome"
