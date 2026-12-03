@@ -463,7 +463,29 @@ def Dashboard():
                             st.write(product["Description"])
 
                         st.write(f"Price: ${product['Price']:.2f}")
-
+                        print(business["Products"][j])
+                        
+                        if st.button("Add to cart", key=business["Products"][j]):
+                              
+                            account["Cart"].append([business["Products"][j]['Name'], business["Products"][j]['Price']])
+                            
+                            for j in range(len(RLU)):
+                                
+                                
+                                if RLU[j]['Name'] == account['Name'] and RLU[j]['Password'] == account['Password']:
+                                    
+                                    RLU[j]['Cart'] = account['Cart']
+                                    
+                                    file9 = open("Users.dat", "wb")
+                                    
+                                    for c in range(len(RLU)):
+                                        
+                                        pickle.dump(RLU[c], file9)
+                                        
+                                file9.close()
+                        
+                        
+                        '''
                         if st.button(
                                 "Add to Cart",
                                 key=f"add_{i}_{j}"
@@ -472,12 +494,12 @@ def Dashboard():
                                 product["Name"],
                                 product["Price"]
                             ])
-
+                        
                             st.success(
                                 f"{product['Name']} added to cart!"
                             )
-
-                            st.rerun()
+                        '''
+                            #st.rerun()
 
                         st.write(" ")
 
@@ -492,13 +514,28 @@ def Dashboard():
                 b += 1
                 st.divider()
                 st.write(str(account["Cart"][i][0]) + " $" + str(account["Cart"][i][b]))
-
+                if st.button("Remove", key=f"{[i][0]}"):
+                    st.write("Confirm Deletion?")
+                    account["Cart"].pop([i][0])
+                    
+                    #st.write(f"{account["Cart"]}")
+                    for j in range(len(RLU)):
+                        if RLU[j]['Name'] == account['Name'] and RLU[j]['Password'] == account['Password']:
+                            RLU[j]['Cart'] = account['Cart']
+                            file13 = open("Users.dat", "wb")
+                            for c in range(len(RLU)):
+                                pickle.dump(RLU[c], file13)
+                        #print(RLU)
+                        file13.close()
+                
                 total += account["Cart"][i][b]
                 b = 0
-            st.subheader("Total:" + " $" + f"{round(total, 2)}")
+            st.subheader("Total:"+" $"+ f"{round(total, 2)}")
             if st.button("Empty Cart"):
                 account["Cart"] = []
+            
         except:
+            st.rerun()
             pass
     if selection == "My Orders":
         st.title("My Orders")
