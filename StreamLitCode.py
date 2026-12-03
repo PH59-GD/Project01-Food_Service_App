@@ -160,8 +160,10 @@ for username, admin in AD.items():
 CU = ""  # Current User's name
 BN = ""  # Current Business's name
 CWU = []
-#st.write(f" {RLU} ")
-#st.write(f"{RLBO}")
+
+
+# st.write(f" {RLU} ")
+# st.write(f"{RLBO}")
 
 
 def LoginScr(username, password):
@@ -300,11 +302,16 @@ def BusinessSignUp(username, password, full_name, business_name):
 
     return True
 
+
 def Save_Business_Owners():
+
     with open("BusinessOwners.dat", "wb") as file:
+
         for business in RLBO:
             pickle.dump(business, file)
-         
+
+    return True
+
 
 def Dashboard():
     account = st.session_state.account  # jsmith, bethier, etc
@@ -398,36 +405,81 @@ def Dashboard():
 
             with col3:
                 st.metric("Administrators", len(RLADMIN))
+
     if selection == "Browse Businesses":
+
         st.title("Local Businesses")
-        for i in range(len(TEST)):
-            left, middle, right = st.columns(3)
+
+        # Combine sample businesses and registered businesses
+        ALL_BUSINESSES = []
+
+        for business in TEST:
+            ALL_BUSINESSES.append({
+                "Business Name": business["Business Name"],
+                "Description": business["Description"],
+                "Products": [
+                    {
+                        "Name": name,
+                        "Price": price,
+                        "Description": ""
+                    }
+                    for name, price in business["Products"].items()
+                ]
+            })
+
+        for business in RLBO:
+            ALL_BUSINESSES.append({
+                "Business Name": business["Business"],
+                "Description": f"Owned by {business['Name']}",
+                "Products": business["Products"]
+            })
+
+        # Display businesses
+        for i, business in enumerate(ALL_BUSINESSES):
+
             st.divider()
-            st.subheader(f"{TEST[i]["Business Name"]}")
-            st.caption(f"{TEST[i]["Description"]}")
+
+            st.subheader(business["Business Name"])
+            st.caption(business["Description"])
             st.badge("NEW", icon="✨", color="red")
 
-            def TESTa(g):
-                account["Cart"].append(g)
-                # account["Cart"] = []
+            # Open business to view products
+            if st.button("Open", key=f"open_{i}"):
+                st.session_state.open_business = i
 
-            # if 'click' not in st.session_state:
-            # st.session_state.click = False
-            def click():
-                st.session_state.click = True
-                L = 0
-                for products in TEST[i]["Products"]:
-                    st.write(f"{products}" + "...............$" + f"{str(TEST[i]['Products'][products])}")
-                    a = list(TEST[i]["Products"])
-                    print(a[L])
-                    # account["Cart"] = []
-                    if st.button("Add to cart", key=a[L]):  # on_click=TESTa(a[L]))
-                        account["Cart"].append([a[L], TEST[i]['Products'][a[L]]])
-                        # st.session_state.click = False
-                    st.write(" ")
-                    L += 1
+            # Display products when business is opened
+            if st.session_state.get("open_business") == i:
 
-            st.button("Open", key=i, on_click=click())
+                if not business["Products"]:
+                    st.info("No products available.")
+
+                else:
+
+                    for j, product in enumerate(business["Products"]):
+
+                        st.write(f"**{product['Name']}**")
+
+                        if product["Description"]:
+                            st.write(product["Description"])
+
+                        st.write(f"Price: ${product['Price']:.2f}")
+
+                        if st.button(
+                                "Add to Cart",
+                                key=f"add_{i}_{j}"
+                        ):
+                            account["Cart"].append([
+                                product["Name"],
+                                product["Price"]
+                            ])
+
+                            st.success(
+                                f"{product['Name']} added to cart!"
+                            )
+
+                            st.rerun()
+
+                        st.write(" ")
 
     if selection == "Shopping Cart":
         st.title("My Cart")
@@ -443,7 +495,7 @@ def Dashboard():
 
                 total += account["Cart"][i][b]
                 b = 0
-            st.subheader("Total:"+" $"+ f"{round(total, 2)}")
+            st.subheader("Total:" + " $" + f"{round(total, 2)}")
             if st.button("Empty Cart"):
                 account["Cart"] = []
         except:
@@ -454,7 +506,7 @@ def Dashboard():
         st.caption("Below you will see active orders for items you purchased.")
         st.divider()
 
-        if selection == "Manage Products" and role == "Business Owner":
+    if selection == "Manage Products" and role == "Business Owner":
         st.title("Manage Your Products")
         st.divider()
 
@@ -480,12 +532,18 @@ def Dashboard():
                 }
 
                 account["Products"].append(new_product)
+
+                for business in RLBO:
+                    if business["User"] == account["User"]:
+                        business["Products"] = account["Products"]
+                        break
+
                 Save_Business_Owners()
+
                 st.success(f"{product_name} added successfully!")
                 st.rerun()
 
         st.divider()
-
 
         st.subheader("Current Products")
         if not account["Products"]:
@@ -541,7 +599,6 @@ def Dashboard():
                         Save_Business_Owners()
                         st.success("Product Removed")
                         st.rerun()
-
 
 
 st.markdown("""
