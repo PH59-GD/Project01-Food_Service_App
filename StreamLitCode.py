@@ -312,6 +312,12 @@ def Save_Business_Owners():
 
     return True
 
+def Save_Users():
+    with open("Users.dat", "wb") as file:
+        for user in RLU:
+            pickle.dump(user, file)
+
+    return True
 
 def Dashboard():
     account = st.session_state.account  # jsmith, bethier, etc
