@@ -643,6 +643,171 @@ def Dashboard():
                         st.success("Product Removed")
                         st.rerun()
 
+    if selection == "Manage Products" and role == "Admin":
+        st.title("Manage All Products")
+        st.caption("View and manage products from every registered business.")
+        st.divider()
+
+        if not RLBO:
+            st.info("There are currently no registered businesses.")
+
+
+        for i, business in enumerate(RLBO):
+
+            st.subheader(business["Business"])
+
+            if not business["Products"]:
+                st.info("This business has no products.")
+                continue
+
+            for j, product in enumerate(business["Products"]):
+                with st.expander(product["Name"]):
+                    st.write(f"Business: {business['Business']}")
+
+                    with st.form(f"admin_edit_{i}_{j}"):
+                        new_name = st.text_input(
+                            "Product Name",
+                            value=product["Name"],
+                            key=f"admin_name_{i}_{j}"
+                        )
+
+                        new_description = st.text_area(
+                            "Description",
+                            value=product.get("Description", ""),
+                            key=f"admin_description_{i}_{j}"
+                        )
+
+                        new_price = st.number_input(
+                            "Price ($)",
+                            min_value=0.01,
+                            value=float(product["Price"]),
+                            key=f"admin_price_{i}_{j}"
+                        )
+
+                        if st.form_submit_button("Save Changes"):
+
+                            if not new_name.strip():
+                                st.error("Product name cannot be empty.")
+
+                            else:
+                                business["Products"][j] = {
+                                    "Name": new_name.strip(),
+                                    "Description": new_description.strip(),
+                                    "Price": new_price
+                                }
+
+                                Save_Business_Owners()
+
+                                st.success("Product updated!")
+                                st.rerun()
+                    confirm_delete = st.checkbox(
+                        "Confirm product deletion",
+                        key=f"confirm_product_{i}_{j}"
+                    )
+
+                    if st.button(
+                            "Delete Product",
+                            key=f"admin_delete_{i}_{j}",
+                            disabled=not confirm_delete
+                    ):
+                        business["Products"].pop(j)
+
+                        Save_Business_Owners()
+
+                        st.success("Product deleted!")
+                        st.rerun()
+
+    if selection == "Customer Management" and role == "Admin":
+        st.title("Customer Management")
+        st.caption("View all registered customers.")
+        st.divider()
+
+        st.metric("Total Registered Customers", len(RLU))
+
+        if not RLU:
+            st.info("No customers have registered yet.")
+
+        for i, customer in enumerate(RLU):
+            with st.expander(customer["Name"]):
+                st.write(f"**Name:** {customer['Name']}")
+                st.write(f"**Username:** {customer['User']}")
+
+                st.write(
+                    f"**Total Orders:** {len(customer.get('Orders', []))}"
+                )
+
+                st.write(
+                    f"**Cart Items:** {len(customer.get('Cart', []))}"
+                )
+
+                st.warning(
+                    "This will delete this customer's account."
+                )
+
+                confirm = st.checkbox(
+                    "Confirm customer deletion",
+                    key=f"confirm_customer_{i}"
+                )
+
+                if st.button(
+                        "Remove Customer",
+                        key=f"remove_customer_{i}",
+                        disabled=not confirm
+                ):
+                    RLU.pop(i)
+
+                    Save_Users()
+
+                    st.success("Customer successfully removed!")
+
+                    st.rerun()
+
+    if selection == "Business Management" and role == "Admin":
+        st.title("Business Management")
+        st.caption("View and manage registered businesses.")
+        st.divider()
+
+        st.metric("Registered Businesses", len(RLBO))
+
+        if not RLBO:
+            st.info("There are currently no registered businesses.")
+
+        for i, business in enumerate(RLBO):
+
+            with st.expander(business["Business"]):
+
+                st.write(f"**Business Name:** {business['Business']}")
+                st.write(f"**Owner:** {business['Name']}")
+                st.write(f"**Username:** {business['User']}")
+
+                st.write(
+                    f"**Products:** {len(business.get('Products', []))}"
+                )
+
+                st.write(
+                    f"**Orders:** {len(business.get('Orders', []))}"
+                )
+
+                st.warning(
+                    "Removing this business will also remove its owner account."
+                )
+
+                confirm = st.checkbox(
+                    "Check this to remove account",
+                    key=f"confirm_business_{i}"
+                )
+
+                if st.button(
+                        "Remove Business",
+                        key=f"remove_business_{i}",
+                        disabled=not confirm
+                ):
+                    RLBO.pop(i)
+
+                    Save_Business_Owners()
+
+                    st.success("Business successfully removed!")
+                    st.rerun()
 
 st.markdown("""
 <style>
