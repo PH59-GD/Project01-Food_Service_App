@@ -855,6 +855,13 @@ def Dashboard():
 
 st.markdown("""
 <style>
+     [data-testid="stSidebar"] img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    display: block;
+    margin: 10px auto 25px auto;
+}
     .stApp {
         background-color: lightblue;
     }
@@ -885,6 +892,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+st.sidebar.image("Local-E.png", width=150)
+
 if st.session_state.screen == "welcome":
     st.title("Welcome!")
     st.write("Please Log In or Sign Up")
@@ -908,6 +917,14 @@ elif st.session_state.screen == "login":
         '<div class="login-title">Login</div>',
         unsafe_allow_html=True
     )
+
+    st.markdown("""
+        <style>
+        [data-testid="stSidebar"] {
+            display: none;
+        }
+        </style>
+        """, unsafe_allow_html=True)
 
     username = st.text_input(
         "Username",
@@ -950,6 +967,15 @@ elif st.session_state.screen == "signup":
         unsafe_allow_html=True
     )
 
+    st.markdown("""
+           <style>
+           [data-testid="stSidebar"] {
+               display: none;
+           }
+           </style>
+           """, unsafe_allow_html=True)
+
+         
     account_type = st.radio(
         "Account Type",
         ["Customer", "Business Owner"],
