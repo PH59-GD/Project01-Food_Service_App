@@ -321,6 +321,86 @@ def Save_Users():
     return True
 
 
+def Customer_Statistics(account):
+
+    orders = account.get("Orders", [])
+
+    total_spent = 0
+    total_products = 0
+    businesses = []
+
+    for order in orders:
+        for item in order:
+
+            # item = [Business, Product, Price]
+            total_spent += float(item[2])
+            total_products += 1
+
+            if item[0] not in businesses:
+                businesses.append(item[0])
+
+    return {
+        "Money Spent": round(total_spent, 2),
+        "Orders Sent": len(orders),
+        "Businesses Purchased From": len(businesses),
+        "Products Purchased": total_products
+    }
+
+def Business_Statistics(account):
+
+    orders = account.get("Order Fufill", [])
+
+    total_received = 0
+    customers = []
+
+    for order in orders:
+        for item in order:
+
+            # item = [Customer, Product, Price]
+            total_received += float(item[2])
+
+            if item[0] not in customers:
+                customers.append(item[0])
+
+    return {
+        "Total Orders": len(orders),
+        "Unique Customers": len(customers),
+        "Money Received": round(total_received, 2)
+    }
+
+def Admin_Statistics():
+
+    total_products = 0
+    total_orders = 0
+    total_revenue = 0
+    customers = []
+
+    for business in RLBO:
+
+        total_products += len(business.get("Products", []))
+
+        orders = business.get("Order Fufill", [])
+
+        total_orders += len(orders)
+
+        for order in orders:
+            for item in order:
+
+                total_revenue += float(item[2])
+
+                if item[0] not in customers:
+                    customers.append(item[0])
+
+    return {
+        "Total Customers": len(RLU),
+        "Total Businesses": len(RLBO),
+        "Total Admins": len(RLADMIN),
+        "Total Products": total_products,
+        "Total Orders": total_orders,
+        "Total Revenue": round(total_revenue, 2),
+        "Unique Customers": len(customers)
+    }
+
 def Dashboard():
     account = st.session_state.account  # jsmith, bethier, etc
     role = st.session_state.role  # Admin, Business, Customer
@@ -429,7 +509,8 @@ def Dashboard():
                     {
                         "Name": name,
                         "Price": price,
-                        "Description": ""
+                        "Description": "",
+                        "Home_Business": business["Business Name"]
                     }
                     for name, price in business["Products"].items()
                 ]
@@ -473,9 +554,23 @@ def Dashboard():
                         st.write(f"Price: ${product['Price']:.2f}")
                         print(business["Products"][j])
 
-                        if st.button("Add to cart", key=business["Products"][j]):
-                            account["Cart"].append([business["Products"][j]['Name'], business["Products"][j]['Price'],
-                                                    business["Products"][j]['Home_Business']])
+                        if st.button("Add to cart", key=f"add_{i}_{j}"):
+
+                            account["Cart"].append([
+                                product["Name"],
+                                product["Price"],
+                                product["Home_Business"]
+                            ])
+
+                            for user in RLU:
+                                if user["User"] == account["User"]:
+                                    user["Cart"] = account["Cart"]
+                                    break
+
+                            Save_Users()
+
+                            st.success(f"{product['Name']} added to cart!")
+                            st.rerun()
 
                         for j in range(len(RLU)):
 
@@ -572,13 +667,23 @@ def Dashboard():
 
                 # print(AOB)
                 for v in range(len(AOB)):
+
                     for s in range(len(Transaction)):
-                        if Transaction[s][2] == AOB[0]:
-                            # print(Transaction[s][2])
-                            Msg.append([account['User'], Transaction[s][0], Transaction[s][1]])
-                            UMsg.append([AOB[0], Transaction[s][0], Transaction[s][1]])
+
+                        if Transaction[s][2] == AOB[v]:
+                            Msg.append([
+                                account['User'],
+                                Transaction[s][0],
+                                Transaction[s][1]
+                            ])
+
+                            UMsg.append([
+                                AOB[v],
+                                Transaction[s][0],
+                                Transaction[s][1]
+                            ])
                     for n in range(len(RLBO)):
-                        if RLBO[n]['Business'] == AOB[0]:
+                        if RLBO[n]['Business'] == AOB[v]:
                             RLBO[n]["Order Fufill"].append(Msg)
 
                             file22 = open("BusinessOwners.dat", "wb")
@@ -731,6 +836,7 @@ def Dashboard():
                     "Name": product_name.strip(),
                     "Description": product_description.strip(),
                     "Price": product_price,
+                    "Home_Business": account["Business"]
                 }
 
                 account["Products"].append(new_product)
@@ -790,6 +896,7 @@ def Dashboard():
                                     "Name": edited_name.strip(),
                                     "Description": edited_description.strip(),
                                     "Price": edited_price,
+                                    "Home_Business": account["Business"]
                                 }
 
                                 Save_Business_Owners()
@@ -1028,6 +1135,131 @@ def Dashboard():
                     st.success("Business successfully removed!")
                     st.rerun()
 
+    if selection == "User Statistics" and role == "Customer":
+
+        st.title("My Statistics")
+        st.caption("View your shopping activity on Local-E.")
+        st.divider()
+
+        stats = Customer_Statistics(account)
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric(
+                "Money Spent",
+                f"${stats['Money Spent']:.2f}"
+            )
+
+        with col2:
+            st.metric(
+                "Orders Sent",
+                stats["Orders Sent"]
+            )
+
+        col3, col4 = st.columns(2)
+
+        with col3:
+            st.metric(
+                "Businesses Purchased From",
+                stats["Businesses Purchased From"]
+            )
+
+        with col4:
+            st.metric(
+                "Products Purchased",
+                stats["Products Purchased"]
+            )
+
+    if selection == "Business Statistics" and role == "Business Owner":
+
+        st.title("Business Statistics")
+        st.caption("View your business's performance.")
+        st.divider()
+
+        stats = Business_Statistics(account)
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Total Orders",
+                stats["Total Orders"]
+            )
+
+        with col2:
+            st.metric(
+                "Unique Customers",
+                stats["Unique Customers"]
+            )
+
+        with col3:
+            st.metric(
+                "Money Received",
+                f"${stats['Money Received']:.2f}"
+            )
+
+    if selection == "App Statistics" and role == "Admin":
+
+        st.title("Application Statistics")
+        st.caption("Overall Local-E application performance.")
+        st.divider()
+
+        stats = Admin_Statistics()
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Customers",
+                stats["Total Customers"]
+            )
+
+        with col2:
+            st.metric(
+                "Businesses",
+                stats["Total Businesses"]
+            )
+
+        with col3:
+            st.metric(
+                "Administrators",
+                stats["Total Admins"]
+            )
+
+        st.divider()
+
+        col4, col5, col6 = st.columns(3)
+
+        with col4:
+            st.metric(
+                "Products Listed",
+                stats["Total Products"]
+            )
+
+        with col5:
+            st.metric(
+                "Total Orders",
+                stats["Total Orders"]
+            )
+
+        with col6:
+            st.metric(
+                "Platform Revenue",
+                f"${stats['Total Revenue']:.2f}"
+            )
+
+        st.divider()
+
+        st.subheader("Customer Activity")
+
+        st.metric(
+            "Unique Customers Who Have Ordered",
+            stats["Unique Customers"]
+        )
+
+
+
 
 st.markdown("""
 <style>
@@ -1245,3 +1477,5 @@ elif st.session_state.screen == "dashboard":
     else:
         st.session_state.screen = "welcome"
         st.rerun()
+
+
