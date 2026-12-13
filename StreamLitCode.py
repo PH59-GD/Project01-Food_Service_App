@@ -1033,7 +1033,7 @@ st.markdown("""
     margin: 10px auto 25px auto;
 }
     .stApp {
-        background-color: lightblue;
+        background-color: skyblue;
     }
 
     .login-title {
