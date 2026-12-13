@@ -105,22 +105,6 @@ class Product:
     def Delete_Product(self):
         return self.ProductID
 
-        # class Order:
-        #   def __init__(self):
-        self.OrderID = 0
-        self.Customer = ""
-        self.Business = ""
-        self.Items = ""
-
-        self.Total = sum(
-            item["Price"] * item["Quantity"]
-            for item in Items
-        )
-
-        self.Status = "Pending"
-
-        # def Update_Status(self):
-        self.Status = NewStatus
 
 
 try:
@@ -304,11 +288,16 @@ def BusinessSignUp(username, password, full_name, business_name):
 
 
 def Save_Business_Owners():
-
     with open("BusinessOwners.dat", "wb") as file:
-
         for business in RLBO:
             pickle.dump(business, file)
+
+    return True
+
+def Save_Users():
+    with open("Users.dat", "wb") as file:
+        for user in RLU:
+            pickle.dump(user, file)
 
     return True
 
@@ -463,7 +452,26 @@ def Dashboard():
                             st.write(product["Description"])
 
                         st.write(f"Price: ${product['Price']:.2f}")
+                        print(business["Products"][j])
 
+                        if st.button("Add to cart", key=business["Products"][j]):
+
+                            account["Cart"].append([business["Products"][j]['Name'], business["Products"][j]['Price']])
+
+                            for j in range(len(RLU)):
+
+                                if RLU[j]['Name'] == account['Name'] and RLU[j]['Password'] == account['Password']:
+
+                                    RLU[j]['Cart'] = account['Cart']
+
+                                    file9 = open("Users.dat", "wb")
+
+                                    for c in range(len(RLU)):
+                                        pickle.dump(RLU[c], file9)
+
+                                file9.close()
+
+                        '''
                         if st.button(
                                 "Add to Cart",
                                 key=f"add_{i}_{j}"
@@ -476,8 +484,8 @@ def Dashboard():
                             st.success(
                                 f"{product['Name']} added to cart!"
                             )
-
-                            st.rerun()
+                        '''
+                        # st.rerun()
 
                         st.write(" ")
 
@@ -492,13 +500,28 @@ def Dashboard():
                 b += 1
                 st.divider()
                 st.write(str(account["Cart"][i][0]) + " $" + str(account["Cart"][i][b]))
+                if st.button("Remove", key=f"{[i][0]}"):
+                    st.write("Confirm Deletion?")
+                    account["Cart"].pop([i][0])
+
+                    # st.write(f"{account["Cart"]}")
+                    for j in range(len(RLU)):
+                        if RLU[j]['Name'] == account['Name'] and RLU[j]['Password'] == account['Password']:
+                            RLU[j]['Cart'] = account['Cart']
+                            file13 = open("Users.dat", "wb")
+                            for c in range(len(RLU)):
+                                pickle.dump(RLU[c], file13)
+                        # print(RLU)
+                        file13.close()
 
                 total += account["Cart"][i][b]
                 b = 0
             st.subheader("Total:" + " $" + f"{round(total, 2)}")
             if st.button("Empty Cart"):
                 account["Cart"] = []
+
         except:
+            st.rerun()
             pass
     if selection == "My Orders":
         st.title("My Orders")
@@ -600,11 +623,186 @@ def Dashboard():
                         st.success("Product Removed")
                         st.rerun()
 
+    if selection == "Manage Products" and role == "Admin":
+        st.title("Manage All Products")
+        st.caption("View and manage products from every registered business.")
+        st.divider()
+
+        if not RLBO:
+            st.info("There are currently no registered businesses.")
+
+
+        for i, business in enumerate(RLBO):
+
+            st.subheader(business["Business"])
+
+            if not business["Products"]:
+                st.info("This business has no products.")
+                continue
+
+            for j, product in enumerate(business["Products"]):
+                with st.expander(product["Name"]):
+                    st.write(f"Business: {business['Business']}")
+
+                    with st.form(f"admin_edit_{i}_{j}"):
+                        new_name = st.text_input(
+                            "Product Name",
+                            value=product["Name"],
+                            key=f"admin_name_{i}_{j}"
+                        )
+
+                        new_description = st.text_area(
+                            "Description",
+                            value=product.get("Description", ""),
+                            key=f"admin_description_{i}_{j}"
+                        )
+
+                        new_price = st.number_input(
+                            "Price ($)",
+                            min_value=0.01,
+                            value=float(product["Price"]),
+                            key=f"admin_price_{i}_{j}"
+                        )
+
+                        if st.form_submit_button("Save Changes"):
+
+                            if not new_name.strip():
+                                st.error("Product name cannot be empty.")
+
+                            else:
+                                business["Products"][j] = {
+                                    "Name": new_name.strip(),
+                                    "Description": new_description.strip(),
+                                    "Price": new_price
+                                }
+
+                                Save_Business_Owners()
+
+                                st.success("Product updated!")
+                                st.rerun()
+                    confirm_delete = st.checkbox(
+                        "Confirm product deletion",
+                        key=f"confirm_product_{i}_{j}"
+                    )
+
+                    if st.button(
+                            "Delete Product",
+                            key=f"admin_delete_{i}_{j}",
+                            disabled=not confirm_delete
+                    ):
+                        business["Products"].pop(j)
+
+                        Save_Business_Owners()
+
+                        st.success("Product deleted!")
+                        st.rerun()
+
+    if selection == "Customer Management" and role == "Admin":
+        st.title("Customer Management")
+        st.caption("View all registered customers.")
+        st.divider()
+
+        st.metric("Total Registered Customers", len(RLU))
+
+        if not RLU:
+            st.info("No customers have registered yet.")
+
+        for i, customer in enumerate(RLU):
+            with st.expander(customer["Name"]):
+                st.write(f"**Name:** {customer['Name']}")
+                st.write(f"**Username:** {customer['User']}")
+
+                st.write(
+                    f"**Total Orders:** {len(customer.get('Orders', []))}"
+                )
+
+                st.write(
+                    f"**Cart Items:** {len(customer.get('Cart', []))}"
+                )
+
+                st.warning(
+                    "This will delete this customer's account."
+                )
+
+                confirm = st.checkbox(
+                    "Confirm customer deletion",
+                    key=f"confirm_customer_{i}"
+                )
+
+                if st.button(
+                        "Remove Customer",
+                        key=f"remove_customer_{i}",
+                        disabled=not confirm
+                ):
+                    RLU.pop(i)
+
+                    Save_Users()
+
+                    st.success("Customer successfully removed!")
+
+                    st.rerun()
+
+    if selection == "Business Management" and role == "Admin":
+        st.title("Business Management")
+        st.caption("View and manage registered businesses.")
+        st.divider()
+
+        st.metric("Registered Businesses", len(RLBO))
+
+        if not RLBO:
+            st.info("There are currently no registered businesses.")
+
+        for i, business in enumerate(RLBO):
+
+            with st.expander(business["Business"]):
+
+                st.write(f"**Business Name:** {business['Business']}")
+                st.write(f"**Owner:** {business['Name']}")
+                st.write(f"**Username:** {business['User']}")
+
+                st.write(
+                    f"**Products:** {len(business.get('Products', []))}"
+                )
+
+                st.write(
+                    f"**Orders:** {len(business.get('Orders', []))}"
+                )
+
+                st.warning(
+                    "Removing this business will also remove its owner account."
+                )
+
+                confirm = st.checkbox(
+                    "Check this to remove account",
+                    key=f"confirm_business_{i}"
+                )
+
+                if st.button(
+                        "Remove Business",
+                        key=f"remove_business_{i}",
+                        disabled=not confirm
+                ):
+                    RLBO.pop(i)
+
+                    Save_Business_Owners()
+
+                    st.success("Business successfully removed!")
+                    st.rerun()
+
+
 
 st.markdown("""
 <style>
+  [data-testid="stSidebar"] img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    display: block;
+    margin: 10px auto 25px auto;
+}
+    
     .stApp {
-        background-color: lightblue;
+        background-color: skyblue;
     }
 
     .login-title {
@@ -633,9 +831,20 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+st.sidebar.image("Local-E.png", width=150)
+
+
 if st.session_state.screen == "welcome":
-    st.title("Welcome!")
+    st.title("Welcome to Local-E!")
     st.write("Please Log In or Sign Up")
+
+    st.markdown("""
+    <style>
+    [data-testid="stSidebar"] {
+        display: none;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
@@ -656,6 +865,14 @@ elif st.session_state.screen == "login":
         '<div class="login-title">Login</div>',
         unsafe_allow_html=True
     )
+
+    st.markdown("""
+        <style>
+        [data-testid="stSidebar"] {
+            display: none;
+        }
+        </style>
+        """, unsafe_allow_html=True)
 
     username = st.text_input(
         "Username",
@@ -697,6 +914,14 @@ elif st.session_state.screen == "signup":
         '<div class="login-title">Sign Up</div>',
         unsafe_allow_html=True
     )
+
+    st.markdown("""
+           <style>
+           [data-testid="stSidebar"] {
+               display: none;
+           }
+           </style>
+           """, unsafe_allow_html=True)
 
     account_type = st.radio(
         "Account Type",
