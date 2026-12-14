@@ -415,7 +415,8 @@ def Dashboard():
             "Browse Businesses",
             "Shopping Cart",
             "My Orders",
-            "User Statistics"
+            "User Statistics",
+            "Profile"
         ]
 
     elif role == "Business Owner":
@@ -424,7 +425,8 @@ def Dashboard():
             "Home",
             "Manage Products",
             "View Incoming Orders",
-            "Business Statistics"
+            "Business Statistics",
+            "Profile"
         ]
 
     elif role == "Admin":
@@ -435,7 +437,8 @@ def Dashboard():
             "View Incoming Orders",
             "Customer Management",
             "Business Management",
-            "App Statistics"
+            "App Statistics",
+            "Profile"
         ]
 
     selection = st.sidebar.radio(
@@ -735,25 +738,40 @@ def Dashboard():
                         TL2 = []
                         Status = 0
                         if RLBO[o]['Business'] == order[0][0]:
+                            
                             for v in range(len(account['Orders'][0])):
+                                
                                 TL1.append(order[v][1:])
+                                
                             for y in range(len(RLBO[o]['Order Fufill'])):
+                                
                                 if RLBO[o]['Order Fufill'][y][0][0] == account['User']:
+                                    
                                     for l in range(len(RLBO[o]['Order Fufill'][y])):
+                                        
                                         TL2.append(RLBO[o]['Order Fufill'][y][l][1:])
-                            for s in range(len(account["Fufilled Orders"])):
-                                if account["Fufilled Orders"][s] == "True":
-                                    Status = 2
-                                    st.badge("Ready for pickup", icon="✅", color="green")
-                            if TL1 == TL2 and Status != 2:
-                                Status = 1
-                                st.badge("Pending...", icon="⏱", color="blue")
+                            
+                            for o in range(len(RLBO)):
+                                #st.write(f"{Status}")
+                                if RLBO[o]['Business'] == order[0][0]:
+                                    #st.write(f"{Status}")
+                                    for s in range(len(account["Fufilled Orders"])):
+                                        if account["Fufilled Orders"][s] == "True":
+                                            Status = 2
+                                            st.badge("Ready for pickup", icon="✅", color="green")
+                                    #st.write(f"{TL1}")
+                                    #st.write(f"{TL2}")
+                                    if TL1 == TL2 and Status != 2:
+                                        Status = 1
+                                        st.badge("Pending...", icon="⏱", color="blue")
 
-                            elif Status == 0:
-                                st.write(f"TL1: {TL1}")
-                                st.write(f"TL2: {TL2}")
-                                st.write(f"{RLBO[o]['Order Fufill'][y][0][0]}")
-                                st.badge("Canceled by seller", icon="🚫", color="red")
+                                    elif Status == 0:
+                                        # st.write(f"TL1: {TL1}")
+                                        # st.write(f"TL2: {TL2}")
+                                        # st.write(f"{RLBO[o]['Order Fufill'][y][0][0]}")
+                                        st.badge("Canceled by seller", icon="🚫", color="red")
+                                    
+                                        
                         # TL1 = []
                         # TL2 = []
                 else:
@@ -783,18 +801,27 @@ def Dashboard():
                 st.divider()
                 # st.write(f"{order}")
                 if st.button("Cancel Order", key=f"{order}"):
-                    # st.write(f"{account['Fufilled Orders'][account['Fufilled Orders'].index(order)]}")
+                    st.write(f"{account['Orders'][0]}")
+                    st.write(f"{account['Orders'].index(order)}")
+                    st.write(f"{order}")
                     for i in range(len(account['Orders'])):
-                        try:
+                        #try:
                             if order == order:
                                 account['Orders'].pop(account['Orders'].index(order))
-                                account['Fufilled Orders'].pop(account['Fufilled Orders'].index(i))
+                                account['Fufilled Orders'].pop(i)
+                                
+                    for f in range(len(RLU)):
+                        if RLU[f]['User'] == account['User']:
+                            RLU[f]["Fufilled Orders"] = account['Fufilled Orders']
+
+                            file34 = open("Users.dat", "wb")
+                            for c in range(len(RLU)):
+                                pickle.dump(RLU[c], file34)
+                    file34.close()
 
 
-
-
-                        except:
-                            pass
+                        #except:
+                            #pass
 
                 for u in range(len(RLU)):
                     if RLU[u]['User'] == account['User']:
@@ -1257,7 +1284,24 @@ def Dashboard():
             "Unique Customers Who Have Ordered",
             stats["Unique Customers"]
         )
-
+    
+    if selection == "Profile":
+        for i in range(len(RLU)):
+            if RLU[i]['User'] == account['User']:
+                st.title(f"{account['User']}")
+                st.divider()
+                st.write(f"Name: {account['Name']}")
+                NN = st.text_input("New Name")
+                RLU[i]['Name'] = NN
+                st.write(f"Password: {account['Password']}")
+                NP = st.text_input("New Password")
+                RLU[i]['Password'] = NP
+                if st.button("Submit"):
+                    Save_Users()
+                    account['Name'] = NN
+                    account['Password'] = NP
+                    st.rerun()
+        
 
 
 
