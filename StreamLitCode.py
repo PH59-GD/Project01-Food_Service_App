@@ -437,8 +437,7 @@ def Dashboard():
             "View Incoming Orders",
             "Customer Management",
             "Business Management",
-            "App Statistics",
-            "Profile"
+            "App Statistics"
         ]
 
     selection = st.sidebar.radio(
@@ -1228,6 +1227,8 @@ def Dashboard():
 
     if selection == "App Statistics" and role == "Admin":
 
+
+        
         st.title("Application Statistics")
         st.caption("Overall Local-E application performance.")
         st.divider()
@@ -1301,6 +1302,24 @@ def Dashboard():
                     account['Name'] = NN
                     account['Password'] = NP
                     st.rerun()
+                    
+    if selection == "Profile" and role == "Business Owner":
+        for i in range(len(RLBO)):
+            if RLBO[i]['User'] == account['User']:
+                st.title(f"{account['User']}")
+                st.divider()
+                st.write(f"Name: {account['Name']}")
+                NN = st.text_input("New Name")
+                RLBO[i]['Name'] = NN
+                st.write(f"Password: {account['Password']}")
+                NP = st.text_input("New Password")
+                RLBO[i]['Password'] = NP
+                if st.button("Submit"):
+                    Save_Users()
+                    account['Name'] = NN
+                    account['Password'] = NP
+                    st.rerun()
+    
         
 
 
