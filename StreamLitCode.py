@@ -164,8 +164,8 @@ CU = ""  # Current User's name
 BN = ""  # Current Business's name
 CWU = []
 
-st.write(f" {RLU} ")
-st.write(f"{RLBO}")
+#st.write(f" {RLU} ")
+#st.write(f"{RLBO}")
 
 
 def LoginScr(username, password):
@@ -220,7 +220,7 @@ def LoginScr(username, password):
                     return True
 
     st.error("Login Failed")
-    st.write("Invalid username or password.")
+    #st.write("Invalid username or password.")
 
     return False
 
@@ -950,7 +950,7 @@ def Dashboard():
                         st.write(f"Price:  ${order[i][2]}")
                         st.write()
                         Total += order[i][2]
-                    st.write(f"**Total: ${Total}**")
+                    st.write(f"**Total: ${round(Total, 2)}**")
                     if st.button("Cancel Order", key=f"{order}"):
                         # st.write("Confirm Deletion?")
 
@@ -976,7 +976,7 @@ def Dashboard():
                         if st.button("Fufilled Order", key=f"{p}"):
                             for g in range(len(RLU)):
                                 RLU[g]['Fufilled Orders'][p] = "True"
-                                st.write(f"{RLU[g]['Fufilled Orders']}")
+                                #st.write(f"{RLU[g]['Fufilled Orders']}")
 
                                 file99 = open("Users.dat", "wb")
                                 for c in range(len(RLU)):
